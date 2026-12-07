@@ -233,204 +233,204 @@ export default function PosTodayLiveSummaryPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 font-sans">
-      {/* Top Breadcrumb & Live Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 rounded-3xl shadow-xs">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <Link href="/pos">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 gap-1 text-xs rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white"
+    <div className="space-y-5 max-w-7xl mx-auto pb-12 font-sans">
+      {/* Top Header & Controls */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-5 py-4 sm:px-6 sm:py-5 rounded-2xl shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/pos"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>POS Terminal</span>
-              </Button>
-            </Link>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <div className="flex items-center gap-1.5">
-              <div className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-              </div>
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                Live Sales Feed
+              </Link>
+              <span className="text-slate-300 dark:text-slate-700">/</span>
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/60 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                Live Feed
               </span>
             </div>
+
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Today&apos;s Sales Register
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>
+                {new Date().toLocaleDateString(undefined, {
+                  weekday: 'long',
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">•</span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3 text-slate-400" />
+                Synced {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </span>
+            </p>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Today&apos;s Live Sales Summary & Register
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Real-time authoritative register for{' '}
-            <strong className="text-slate-800 dark:text-slate-200">
-              {new Date().toLocaleDateString(undefined, {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </strong>
-            . Auto-refreshing directly from the database.
-          </p>
-        </div>
+          {/* Action Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Branch Filter */}
+            <div className="flex items-center gap-1.5 h-9 bg-slate-50 dark:bg-slate-800/80 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+              <Building2 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+              <select
+                value={selectedBranchId}
+                onChange={(e) => setSelectedBranchId(e.target.value)}
+                className="bg-transparent border-0 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+              >
+                <option value="">All Branches</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} ({b.code})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Branch Filter */}
-          <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-            <Building2 className="h-3.5 w-3.5 text-blue-500" />
-            <select
-              value={selectedBranchId}
-              onChange={(e) => setSelectedBranchId(e.target.value)}
-              className="bg-transparent border-0 text-xs font-semibold focus:outline-none cursor-pointer"
+            {/* Auto Refresh Toggle */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setAutoRefresh(!autoRefresh)}
+              className={`h-9 text-xs rounded-xl gap-1.5 font-medium transition-colors ${
+                autoRefresh
+                  ? 'bg-emerald-50/80 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                  : 'text-slate-500'
+              }`}
+              title="Auto-refresh every 15s"
             >
-              <option value="">All Branches</option>
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name} ({b.code})
-                </option>
-              ))}
-            </select>
+              <Radio className={`h-3.5 w-3.5 ${autoRefresh ? 'text-emerald-500 animate-pulse' : ''}`} />
+              <span>{autoRefresh ? 'Auto: ON' : 'Auto: OFF'}</span>
+            </Button>
+
+            {/* Refresh Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fetchTodayData(false)}
+              disabled={loading}
+              className="h-9 text-xs rounded-xl gap-1.5"
+            >
+              <RotateCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </Button>
+
+            {/* Export CSV */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCSV}
+              className="h-9 text-xs rounded-xl gap-1.5"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export CSV</span>
+            </Button>
+
+            {/* Print Z-Report */}
+            <Button
+              size="sm"
+              onClick={handlePrintZReport}
+              className="h-9 text-xs rounded-xl gap-1.5 bg-blue-600 hover:bg-blue-500 text-white shadow-xs"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Z-Report</span>
+            </Button>
           </div>
-
-          {/* Auto Refresh Toggle */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`h-9 text-xs rounded-xl gap-1.5 font-medium transition-colors ${
-              autoRefresh
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-700'
-                : 'text-slate-500'
-            }`}
-            title="Auto-refresh every 15s"
-          >
-            <Radio className={`h-3.5 w-3.5 ${autoRefresh ? 'text-emerald-500 animate-pulse' : ''}`} />
-            <span>{autoRefresh ? 'Live Polling: ON' : 'Live Polling: OFF'}</span>
-          </Button>
-
-          {/* Refresh Button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => fetchTodayData(false)}
-            disabled={loading}
-            className="h-9 text-xs rounded-xl gap-1.5"
-          >
-            <RotateCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </Button>
-
-          {/* Export CSV */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportCSV}
-            className="h-9 text-xs rounded-xl gap-1.5"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Export Items CSV</span>
-          </Button>
-
-          {/* Print Z-Report */}
-          <Button
-            size="sm"
-            onClick={handlePrintZReport}
-            className="h-9 text-xs rounded-xl gap-1.5 bg-blue-600 hover:bg-blue-500 text-white shadow-sm"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            <span>Print Z-Report</span>
-          </Button>
         </div>
       </div>
 
       {/* 5 Real-Time KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs bg-gradient-to-br from-white to-blue-50/40 dark:from-slate-900 dark:to-blue-950/20">
+        <Card className="col-span-2 lg:col-span-1 rounded-2xl border-blue-200/70 dark:border-blue-900/60 shadow-xs bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-blue-100">
                 Today&apos;s Gross Sales
               </span>
-              <div className="h-8 w-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <div className="h-8 w-8 rounded-xl bg-white/15 text-white flex items-center justify-center">
                 <CircleDollarSign className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2 font-mono">
+            <div className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums mt-2.5">
               {formatCurrency(data?.summary?.grossRevenue || 0)}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Total revenue collected today</p>
+            <p className="text-[11px] text-blue-100/80 mt-1">Total revenue collected</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Invoices Processed
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Invoices
               </span>
-              <div className="h-8 w-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <div className="h-8 w-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                 <Receipt className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2 font-mono">
+            <div className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white mt-2.5">
               {data?.summary?.invoicesCount || 0}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Completed checkout receipts</p>
+            <p className="text-[11px] text-slate-400 mt-1">Completed receipts</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Total Items Sold
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Items Sold
               </span>
-              <div className="h-8 w-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div className="h-8 w-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <ShoppingBag className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2 font-mono">
+            <div className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400 mt-2.5">
               {data?.summary?.totalItemsSold ?? data?.summary?.itemsSoldCount ?? 0}{' '}
-              <span className="text-xs font-normal text-slate-400">Units</span>
+              <span className="text-xs font-medium text-slate-400">Units</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Cumulative product count</p>
+            <p className="text-[11px] text-slate-400 mt-1">Total units sold</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Average Basket (AOV)
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Avg. Basket
               </span>
-              <div className="h-8 w-8 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+              <div className="h-8 w-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                 <TrendingUp className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2 font-mono">
+            <div className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white mt-2.5">
               {formatCurrency(data?.summary?.avgOrderValue ?? data?.summary?.avgTicketSize ?? 0)}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Average sale per invoice</p>
+            <p className="text-[11px] text-slate-400 mt-1">Average per invoice</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs col-span-2 lg:col-span-1">
+        <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
           <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Distinct Products
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Distinct SKUs
               </span>
-              <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <div className="h-8 w-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                 <Layers className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2 font-mono">
+            <div className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white mt-2.5">
               {data?.itemsSold?.length || 0}{' '}
-              <span className="text-xs font-normal text-slate-400">Lines</span>
+              <span className="text-xs font-medium text-slate-400">Lines</span>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Unique catalog items</p>
           </CardContent>
@@ -438,97 +438,118 @@ export default function PosTodayLiveSummaryPage() {
       </div>
 
       {/* Payment Tenders Breakdown Bar */}
-      <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs bg-slate-50/50 dark:bg-slate-900/40">
-        <CardContent className="p-4 sm:p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <div className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-blue-500" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                Payment Tender Settlements Today
-              </h3>
-            </div>
-            <span className="text-[11px] text-slate-400">
-              Last synced at {lastRefreshed.toLocaleTimeString()}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(Array.isArray(data?.payments) ? data.payments : Array.isArray(data?.paymentMethods) ? data.paymentMethods : []).map((pm: any) => {
-              const pct = pm.percentage ?? (data?.summary?.grossRevenue > 0 ? Math.round((Number(pm.amount || 0) / Number(data.summary.grossRevenue)) * 1000) / 10 : 0);
-              return (
-              <div
-                key={pm.method}
-                className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">
-                      {pm.method}
-                    </span>
-                    <Badge variant="outline" className="text-[9px] px-1 py-0">
-                      {pct}%
-                    </Badge>
+      {(() => {
+        const paymentsList = Array.isArray(data?.payments)
+          ? data.payments
+          : Array.isArray(data?.paymentMethods)
+          ? data.paymentMethods
+          : [];
+        return (
+          <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
+            <CardContent className="p-4 sm:px-5 sm:py-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="h-7 w-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                    <CreditCard className="h-3.5 w-3.5" />
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-0.5">{pm.count} transactions</p>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Payment Settlements
+                  </h3>
                 </div>
-                <div className="text-right font-mono font-bold text-xs text-slate-800 dark:text-slate-200">
-                  {formatCurrency(pm.amount)}
-                </div>
+                {paymentsList.length === 0 && (
+                  <span className="text-xs text-slate-400">
+                    No payment settlements recorded yet today
+                  </span>
+                )}
               </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+
+              {paymentsList.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3.5">
+                  {paymentsList.map((pm: any) => {
+                    const pct =
+                      pm.percentage ??
+                      (data?.summary?.grossRevenue > 0
+                        ? Math.round((Number(pm.amount || 0) / Number(data.summary.grossRevenue)) * 1000) / 10
+                        : 0);
+                    return (
+                      <div
+                        key={pm.method}
+                        className="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              {pm.method}
+                            </span>
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-medium">
+                              {pct}%
+                            </Badge>
+                          </div>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            {pm.count} {pm.count === 1 ? 'txn' : 'txns'}
+                          </p>
+                        </div>
+                        <div className="text-right font-semibold tabular-nums text-xs text-slate-900 dark:text-slate-100 shrink-0">
+                          {formatCurrency(pm.amount)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Main Register Container */}
-      <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+      <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden bg-white dark:bg-slate-900">
         {/* Navigation Tabs Bar */}
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
+        <div className="px-4 py-3.5 sm:px-5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1 bg-slate-200/60 dark:bg-slate-800 p-1 rounded-xl w-fit">
             <button
               onClick={() => setActiveTab('ITEMS')}
-              className={`text-xs font-medium px-4 py-2 rounded-xl transition-all ${
+              className={`text-xs px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                 activeTab === 'ITEMS'
-                  ? 'bg-blue-600 text-white font-bold shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium'
               }`}
             >
-              Items Sold Today ({data?.itemsSold?.length || 0})
+              Items Sold ({data?.itemsSold?.length || 0})
             </button>
 
             <button
               onClick={() => setActiveTab('HOURLY')}
-              className={`text-xs font-medium px-4 py-2 rounded-xl transition-all ${
+              className={`text-xs px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                 activeTab === 'HOURLY'
-                  ? 'bg-blue-600 text-white font-bold shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium'
               }`}
             >
-              24-Hour Distribution
+              Hourly Breakdown
             </button>
 
             <button
               onClick={() => setActiveTab('TRANSACTIONS')}
-              className={`text-xs font-medium px-4 py-2 rounded-xl transition-all ${
+              className={`text-xs px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                 activeTab === 'TRANSACTIONS'
-                  ? 'bg-blue-600 text-white font-bold shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-medium'
               }`}
             >
-              Live Invoices Log ({data?.transactions?.length || 0})
+              Live Invoices ({data?.transactions?.length || 0})
             </button>
           </div>
 
           {/* Search bar inside tab */}
           {activeTab === 'ITEMS' && (
-            <div className="relative w-full sm:w-72">
+            <div className="relative w-full md:w-72">
               <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <Input
-                placeholder="Search items by name or SKU..."
+                placeholder="Search by product name or SKU..."
                 value={searchItem}
                 onChange={(e) => setSearchItem(e.target.value)}
-                className="pl-9 h-9 text-xs rounded-xl bg-white dark:bg-slate-900"
+                className="pl-9 h-9 text-xs rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700"
               />
             </div>
           )}
@@ -538,12 +559,12 @@ export default function PosTodayLiveSummaryPage() {
         {activeTab === 'ITEMS' && (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-500 border-b border-slate-200/80 dark:border-slate-800 uppercase text-[10px] tracking-wider font-semibold">
+              <thead className="bg-slate-50/80 dark:bg-slate-900/80 text-slate-500 border-b border-slate-200/80 dark:border-slate-800 uppercase text-[10px] tracking-wider font-semibold">
                 <tr>
                   <th className="py-3 px-4">#</th>
                   <th className="py-3 px-4">Item Details</th>
                   <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4 text-center">Quantity Sold</th>
+                  <th className="py-3 px-4 text-center">Qty Sold</th>
                   <th className="py-3 px-4 text-right">Unit Price</th>
                   <th className="py-3 px-4 text-right">Total Revenue</th>
                   <th className="py-3 px-4 text-right">Share %</th>
@@ -552,8 +573,28 @@ export default function PosTodayLiveSummaryPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-sans">
                 {filteredItems.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-12 text-slate-400">
-                      No sold items recorded for today yet.
+                    <td colSpan={7} className="py-14 px-4">
+                      <div className="flex flex-col items-center justify-center text-center max-w-xs mx-auto">
+                        <div className="h-11 w-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-3">
+                          <ShoppingBag className="h-5 w-5" />
+                        </div>
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                          {searchItem.trim() ? 'No matching items found' : 'No sales recorded yet today'}
+                        </p>
+                        <p className="text-xs text-slate-400 mt-1">
+                          {searchItem.trim()
+                            ? 'Try a different product name, SKU, or category.'
+                            : 'Completed POS checkouts will appear here automatically.'}
+                        </p>
+                        {!searchItem.trim() && (
+                          <Link href="/pos" className="mt-4">
+                            <Button size="sm" variant="outline" className="h-8 text-xs rounded-xl gap-1.5">
+                              <span>Open POS Terminal</span>
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </Button>
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -562,9 +603,9 @@ export default function PosTodayLiveSummaryPage() {
                       key={item.productId || idx}
                       className="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors"
                     >
-                      <td className="py-3 px-4 font-mono text-slate-400">{idx + 1}</td>
+                      <td className="py-3 px-4 tabular-nums text-slate-400">{idx + 1}</td>
                       <td className="py-3 px-4">
-                        <p className="font-bold text-slate-900 dark:text-white">{item.productName || item.name}</p>
+                        <p className="font-semibold text-slate-900 dark:text-white">{item.productName || item.name}</p>
                         <p className="text-[11px] font-mono text-slate-400">{item.sku}</p>
                       </td>
                       <td className="py-3 px-4">
@@ -573,19 +614,19 @@ export default function PosTodayLiveSummaryPage() {
                         </Badge>
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-mono">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400">
                           {item.quantitySold} Units
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-600 dark:text-slate-400">
+                      <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
                         {formatCurrency(item.unitPrice)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
+                      <td className="py-3 px-4 text-right tabular-nums font-bold text-slate-900 dark:text-white">
                         {formatCurrency(item.totalRevenue)}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                          <span className="tabular-nums text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                             {Number(item.contributionPercent ?? item.salesSharePercentage ?? 0).toFixed(1)}%
                           </span>
                           <div className="w-12 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -606,32 +647,48 @@ export default function PosTodayLiveSummaryPage() {
 
         {/* TAB 2: HOURLY DISTRIBUTION */}
         {activeTab === 'HOURLY' && (
-          <div className="p-6">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4">
-              Today&apos;s Hourly Sales Progression
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-              {(Array.isArray(data?.hourlyBreakdown) ? data.hourlyBreakdown : []).map((h: any) => (
-                <div
-                  key={h.hour}
-                  className={`p-3.5 rounded-xl border text-center transition-all ${
-                    h.revenue > 0
-                      ? 'bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900/60 shadow-xs'
-                      : 'bg-slate-50/50 dark:bg-slate-900/20 border-slate-200/50 dark:border-slate-800/40 opacity-60'
-                  }`}
-                >
-                  <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 block">
-                    {h.hour}
-                  </span>
-                  <span className="text-sm font-mono font-black text-blue-600 dark:text-blue-400 block mt-1">
-                    {formatCurrency(h.revenue)}
-                  </span>
-                  <span className="text-[10px] text-slate-400 block mt-0.5">
-                    {(h.orders ?? h.invoices ?? 0)} {(h.orders ?? h.invoices ?? 0) === 1 ? 'sale' : 'sales'}
-                  </span>
+          <div className="p-5 sm:p-6">
+            {(!Array.isArray(data?.hourlyBreakdown) || data.hourlyBreakdown.length === 0) ? (
+              <div className="flex flex-col items-center justify-center text-center py-10 max-w-xs mx-auto">
+                <div className="h-11 w-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-3">
+                  <Clock className="h-5 w-5" />
                 </div>
-              ))}
-            </div>
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  No hourly activity yet
+                </p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Hourly revenue buckets will populate as sales are completed today.
+                </p>
+              </div>
+            ) : (
+              <>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+                  Hourly Sales Progression
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                  {data.hourlyBreakdown.map((h: any) => (
+                    <div
+                      key={h.hour}
+                      className={`p-3.5 rounded-xl border text-center transition-all ${
+                        h.revenue > 0
+                          ? 'bg-blue-50/60 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900/60 shadow-xs'
+                          : 'bg-slate-50/50 dark:bg-slate-900/20 border-slate-200/50 dark:border-slate-800/40 opacity-60'
+                      }`}
+                    >
+                      <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 block">
+                        {h.hour}
+                      </span>
+                      <span className="text-sm font-bold tabular-nums text-blue-600 dark:text-blue-400 block mt-1">
+                        {formatCurrency(h.revenue)}
+                      </span>
+                      <span className="text-[11px] text-slate-400 block mt-0.5">
+                        {(h.orders ?? h.invoices ?? 0)} {(h.orders ?? h.invoices ?? 0) === 1 ? 'sale' : 'sales'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -639,7 +696,7 @@ export default function PosTodayLiveSummaryPage() {
         {activeTab === 'TRANSACTIONS' && (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-500 border-b border-slate-200/80 dark:border-slate-800 uppercase text-[10px] tracking-wider font-semibold">
+              <thead className="bg-slate-50/80 dark:bg-slate-900/80 text-slate-500 border-b border-slate-200/80 dark:border-slate-800 uppercase text-[10px] tracking-wider font-semibold">
                 <tr>
                   <th className="py-3 px-4">Invoice #</th>
                   <th className="py-3 px-4">Time</th>
@@ -653,8 +710,18 @@ export default function PosTodayLiveSummaryPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-sans">
                 {(!Array.isArray(data?.transactions) || data.transactions.length === 0) ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-12 text-slate-400">
-                      No invoices recorded yet today.
+                    <td colSpan={7} className="py-14 px-4">
+                      <div className="flex flex-col items-center justify-center text-center max-w-xs mx-auto">
+                        <div className="h-11 w-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-3">
+                          <Receipt className="h-5 w-5" />
+                        </div>
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                          No invoices recorded yet today
+                        </p>
+                        <p className="text-xs text-slate-400 mt-1">
+                          New transactions from POS checkouts will stream in here.
+                        </p>
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -663,21 +730,21 @@ export default function PosTodayLiveSummaryPage() {
                       key={tx.id}
                       className="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors"
                     >
-                      <td className="py-3 px-4 font-mono font-bold text-blue-600 dark:text-blue-400">
+                      <td className="py-3 px-4 font-mono font-semibold text-blue-600 dark:text-blue-400">
                         {tx.saleNumber}
                       </td>
-                      <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">{tx.time}</td>
+                      <td className="py-3 px-4 text-slate-500 tabular-nums text-[11px]">{tx.time}</td>
                       <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
                         {tx.cashier || tx.cashierName || 'Cashier'}
                       </td>
                       <td className="py-3 px-4 text-slate-500">{tx.branchName || 'Main Store'}</td>
                       <td className="py-3 px-4 text-slate-500">{tx.customer || tx.customerName || 'Walk-in'}</td>
                       <td className="py-3 px-4">
-                        <Badge variant="outline" className="text-[10px] font-mono">
+                        <Badge variant="outline" className="text-[10px] font-medium">
                           {tx.paymentMethod}
                         </Badge>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
+                      <td className="py-3 px-4 text-right tabular-nums font-bold text-slate-900 dark:text-white">
                         {formatCurrency(tx.total)}
                       </td>
                     </tr>
