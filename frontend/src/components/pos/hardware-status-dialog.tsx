@@ -155,35 +155,15 @@ export function HardwareStatusDialog({ storeName, branchName }: HardwareStatusDi
       <DialogTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 shadow-2xs hover:shadow-xs transition-all text-xs group"
-          title="Hardware Peripherals: Thermal Printer, Barcode Scanner & Cash Drawer"
+          className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 transition-all text-xs group"
+          title={`Hardware: Thermal ${paperSize} | ${globalScannerListening ? 'Scanner Active' : 'Scanner Paused'}`}
         >
-          {/* Thermal Printer Status */}
-          <div className="flex items-center gap-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <Printer className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300 group-hover:text-blue-600 transition-colors" />
-            <span className="font-semibold text-slate-700 dark:text-slate-300 hidden xl:inline">
-              Thermal {paperSize}
-            </span>
-          </div>
-
-          <div className="h-3 w-[1px] bg-slate-200 dark:bg-slate-800" />
-
-          {/* Barcode Scanner Status */}
-          <div className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
-            <ScanLine className="h-3.5 w-3.5 text-blue-600" />
-            <span className="font-medium text-[11px] hidden sm:inline">
-              {globalScannerListening ? 'Scanner: Active' : 'Scanner: Paused'}
-            </span>
-          </div>
-
-          <div className="h-3 w-[1px] bg-slate-200 dark:bg-slate-800" />
-
-          {/* Settings gear */}
-          <Settings2 className="h-3.5 w-3.5 text-slate-400 group-hover:rotate-45 transition-transform" />
+          <span className="relative flex h-2 w-2">
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <Printer className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300 group-hover:text-blue-600 transition-colors" />
+          <ScanLine className={`h-3.5 w-3.5 ${globalScannerListening ? 'text-blue-600' : 'text-slate-400'}`} />
+          <Settings2 className="h-3 w-3 text-slate-400 group-hover:rotate-45 transition-transform" />
         </button>
       </DialogTrigger>
 

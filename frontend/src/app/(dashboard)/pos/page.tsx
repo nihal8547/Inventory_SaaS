@@ -650,52 +650,50 @@ export default function POSPage() {
       {/* Left: Search Bar, Suggestions, Catalog & Cart */}
       <div className="flex-1 flex flex-col space-y-3 min-w-0">
         {/* Top Header Bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-          <div>
-            <h1 className="text-xl font-bold flex items-center gap-2">
-              <ScanLine className="h-5 w-5 text-blue-600" />
-              Point of Sale (POS)
-            </h1>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-lg font-bold flex items-center gap-2 whitespace-nowrap">
+            <ScanLine className="h-5 w-5 text-blue-600" />
+            Point of Sale
+          </h1>
 
-          {/* View Mode + Branch & Shift Controls */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* View Mode Toggle: Search vs Catalog Grid */}
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border">
+          {/* Compact Controls */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {/* View Mode Toggle */}
+            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border">
               <Button
                 variant={viewMode === 'SEARCH' ? 'secondary' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('SEARCH')}
-                className={`h-7 text-xs px-2.5 rounded-lg gap-1.5 transition-all ${
+                className={`h-7 text-xs px-2.5 rounded-md gap-1 ${
                   viewMode === 'SEARCH'
-                    ? 'bg-white dark:bg-slate-900 shadow-xs font-bold text-blue-600 dark:text-blue-400'
+                    ? 'bg-white dark:bg-slate-900 shadow-xs font-semibold text-blue-600 dark:text-blue-400'
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
-                <span>Search Bar</span>
+                <span>Search</span>
               </Button>
               <Button
                 variant={viewMode === 'CATALOG' ? 'secondary' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('CATALOG')}
-                className={`h-7 text-xs px-2.5 rounded-lg gap-1.5 transition-all ${
+                className={`h-7 text-xs px-2.5 rounded-md gap-1 ${
                   viewMode === 'CATALOG'
-                    ? 'bg-white dark:bg-slate-900 shadow-xs font-bold text-blue-600 dark:text-blue-400'
+                    ? 'bg-white dark:bg-slate-900 shadow-xs font-semibold text-blue-600 dark:text-blue-400'
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
-                <span>Catalog Grid</span>
+                <span>Catalog</span>
               </Button>
             </div>
 
             {branches.length > 0 && (
-              <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 rounded-xl border text-xs">
-                <Building2 className="h-3.5 w-3.5 text-blue-500" />
+              <div className="flex items-center gap-1 bg-white dark:bg-slate-900 px-2 h-8 rounded-lg border text-xs">
+                <Building2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                 <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
-                  <SelectTrigger className="h-6 border-0 bg-transparent p-0 text-xs font-semibold focus:ring-0 shadow-none w-auto gap-1">
-                    <SelectValue placeholder="Select Branch" />
+                  <SelectTrigger className="h-6 border-0 bg-transparent p-0 text-xs font-medium focus:ring-0 shadow-none w-auto gap-1">
+                    <SelectValue placeholder="Branch" />
                   </SelectTrigger>
                   <SelectContent align="end">
                     {branches.map((b) => (
@@ -708,18 +706,7 @@ export default function POSPage() {
               </div>
             )}
 
-            {currentShift ? (
-              <Badge variant="outline" className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-300 font-mono text-xs gap-1 py-1">
-                <Unlock className="h-3 w-3 text-emerald-600" />
-                Shift Active ({formatCurrency(Number(currentShift.openingCash || 0))})
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-amber-300 font-mono text-xs gap-1 py-1">
-                <Lock className="h-3 w-3 text-amber-600" />
-                Register Closed
-              </Badge>
-            )}
-
+            {/* Combined Shift Status & Register Action */}
             <Button
               variant="outline"
               size="sm"
@@ -727,80 +714,71 @@ export default function POSPage() {
                 setShiftAction(currentShift ? 'CLOSE' : 'OPEN');
                 setShiftModalOpen(true);
               }}
-              className="h-8 text-xs rounded-xl"
+              className={`h-8 text-xs rounded-lg gap-1.5 ${
+                currentShift
+                  ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100'
+                  : 'border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 hover:bg-amber-100'
+              }`}
+              title={currentShift ? 'Click to close register shift' : 'Click to open register shift'}
             >
-              <Wallet className="h-3.5 w-3.5 mr-1" />
-              {currentShift ? 'Close Register' : 'Open Shift'}
+              {currentShift ? (
+                <Unlock className="h-3.5 w-3.5 text-emerald-600" />
+              ) : (
+                <Lock className="h-3.5 w-3.5 text-amber-600" />
+              )}
+              <span>
+                {currentShift
+                  ? `Shift: ${formatCurrency(Number(currentShift.openingCash || 0))}`
+                  : 'Open Shift'}
+              </span>
             </Button>
 
             <Link href="/pos/today" target="_blank" rel="noopener noreferrer">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs rounded-xl gap-1.5 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/40"
-                title="Open Today's Live Sales Register in a separate dedicated page"
+                className="h-8 text-xs rounded-lg gap-1.5"
+                title="Open Today's Live Sales Summary"
               >
-                <Receipt className="h-3.5 w-3.5" />
-                <span>Today&apos;s Live Summary ↗</span>
+                <Receipt className="h-3.5 w-3.5 text-slate-500" />
+                <span className="hidden sm:inline">Live Summary</span>
               </Button>
             </Link>
 
-            {/* POS Hardware Peripherals Indicator & Configuration */}
             <HardwareStatusDialog storeName={currentTenant?.name} branchName={currentBranch?.name} />
           </div>
         </div>
 
-        {/* --- DEDICATED ITEMS SEARCH & ALL SEARCHING COLUMNS SUGGESTIONS --- */}
+        {/* --- CLEAN SEARCH BAR WITH INLINE FILTER & STOCK TOGGLE --- */}
         <div className="relative space-y-2">
-          {/* Column Filter Suggestion Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none flex-nowrap">
-            {SEARCH_COLUMNS.map((col) => {
-              const IconComp = col.icon;
-              const isActive = searchColumn === col.key;
-              return (
-                <button
-                  key={col.key}
-                  type="button"
-                  onClick={() => {
-                    setSearchColumn(col.key);
-                    searchInputRef.current?.focus();
-                    if (searchQuery.trim()) {
-                      setIsDropdownOpen(true);
-                    }
-                  }}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 ${
-                    isActive
-                      ? 'bg-blue-600 text-white shadow-xs scale-[1.02]'
-                      : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  <IconComp className="h-3 w-3" />
-                  <span>{col.label}</span>
-                </button>
-              );
-            })}
-
-            {/* Show Stock Count Option Toggle */}
-            <button
-              type="button"
-              onClick={() => setShowStockCount((p) => !p)}
-              className={`ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 border ${
-                showStockCount
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800 shadow-xs'
-                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
-              }`}
-              title="Toggle live inventory stock count in search results"
+          <div className="relative flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xs focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all">
+            {/* Inline Search Column Filter */}
+            <Select
+              value={searchColumn}
+              onValueChange={(val) => {
+                setSearchColumn(val as SearchColumn);
+                searchInputRef.current?.focus();
+                if (searchQuery.trim()) setIsDropdownOpen(true);
+              }}
             >
-              <Boxes className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Stock Count: {showStockCount ? 'ON' : 'OFF'}</span>
-            </button>
-          </div>
-
-          {/* Real-time Omnichannel Search Input */}
-          <div className="relative">
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-slate-400">
-              <ActiveIcon className="h-4 w-4 text-blue-500" />
-            </div>
+              <SelectTrigger className="h-10 w-auto border-0 border-r border-slate-200 dark:border-slate-800 rounded-none rounded-l-xl bg-slate-50/80 dark:bg-slate-800/50 px-3 text-xs font-medium text-slate-600 dark:text-slate-300 focus:ring-0 shadow-none gap-1.5 shrink-0">
+                <ActiveIcon className="h-3.5 w-3.5 text-blue-500" />
+                <span className="hidden sm:inline">{activeColumnDef.label}</span>
+              </SelectTrigger>
+              <SelectContent align="start">
+                {SEARCH_COLUMNS.map((col) => {
+                  const IconComp = col.icon;
+                  return (
+                    <SelectItem key={col.key} value={col.key} className="text-xs">
+                      <span className="flex items-center gap-2">
+                        <IconComp className="h-3.5 w-3.5 text-slate-500" />
+                        {col.label}
+                      </span>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
 
             <Input
               ref={searchInputRef}
@@ -813,12 +791,12 @@ export default function POSPage() {
               }}
               onKeyDown={handleSearchKeyDown}
               placeholder={activeColumnDef.placeholder}
-              className="pl-9 pr-24 h-11 rounded-xl text-sm font-medium border-slate-300 dark:border-slate-700 focus-visible:ring-blue-500 bg-white dark:bg-slate-900 shadow-xs"
+              className="flex-1 h-10 border-0 bg-transparent focus-visible:ring-0 shadow-none text-sm px-3"
             />
 
-            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            <div className="flex items-center gap-1.5 pr-2 shrink-0">
               {loadingSuggestions && (
-                <Loader2 className="h-4 w-4 text-blue-500 animate-spin mr-1" />
+                <Loader2 className="h-4 w-4 text-blue-500 animate-spin" />
               )}
               {searchQuery && (
                 <button
@@ -834,39 +812,47 @@ export default function POSPage() {
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
-              <Badge variant="secondary" className="text-[10px] font-mono px-1.5 py-0.5 rounded text-slate-500">
-                ↵ Enter
-              </Badge>
+              <button
+                type="button"
+                onClick={() => setShowStockCount((p) => !p)}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                  showStockCount
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                    : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                }`}
+                title="Toggle stock count visibility"
+              >
+                <Boxes className="h-3 w-3" />
+                <span className="hidden sm:inline">Stock</span>
+              </button>
             </div>
           </div>
 
-          {/* Quick Item Suggestion Badges (When Search Bar is Empty) */}
+          {/* Quick Add Pills (Clean, no scrollbar) */}
           {!searchQuery && recentOrPopular.length > 0 && viewMode === 'SEARCH' && (
-            <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none text-xs">
-              <span className="text-[11px] font-medium text-muted-foreground shrink-0">Quick Add:</span>
-              {recentOrPopular.slice(0, 6).map((item) => {
+            <div className="flex items-center gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] text-xs">
+              <span className="text-[11px] text-muted-foreground shrink-0">Quick Add:</span>
+              {recentOrPopular.slice(0, 4).map((item) => {
                 const stock = getBranchStock(item);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => addProductToCart(item)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 hover:bg-blue-50 dark:bg-slate-900 dark:hover:bg-blue-950/40 border border-slate-200 dark:border-slate-800 rounded-full font-medium text-slate-700 dark:text-slate-300 hover:text-blue-600 transition-all shrink-0 hover:border-blue-300"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white hover:bg-blue-50 dark:bg-slate-900 dark:hover:bg-blue-950/40 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-700 dark:text-slate-300 hover:text-blue-600 hover:border-blue-300 transition-colors shrink-0"
                   >
-                    <Plus className="h-3 w-3 text-blue-500" />
-                    <span className="truncate max-w-[140px]">{item.name}</span>
-                    <span className="font-bold text-[11px] text-blue-600 dark:text-blue-400">
+                    {showStockCount && (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                          stock > 0 ? 'bg-emerald-500' : 'bg-rose-500'
+                        }`}
+                        title={`${stock} in stock`}
+                      />
+                    )}
+                    <span className="truncate max-w-[130px] font-medium">{item.name}</span>
+                    <span className="font-semibold text-[11px] text-blue-600 dark:text-blue-400">
                       {formatCurrency(item.sellingPrice ?? 0)}
                     </span>
-                    {showStockCount && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
-                        stock > 0
-                          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
-                      }`}>
-                        {stock} in stock
-                      </span>
-                    )}
                   </button>
                 );
               })}

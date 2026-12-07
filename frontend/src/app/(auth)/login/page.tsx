@@ -108,112 +108,50 @@ export default function LoginPage() {
       {/* ============================================================ */}
       {/* LEFT COLUMN: COMPANY DETAILS & ENTERPRISE BRANDING (Desktop) */}
       {/* ============================================================ */}
-      <div className="hidden lg:flex lg:col-span-5 xl:col-span-6 relative flex-col justify-between p-10 xl:p-14 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white overflow-hidden border-r border-slate-800">
-        {/* Subtle Decorative Ambient Glows */}
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-        
-        {/* Subtle Grid Overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.04]"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)`,
-            backgroundSize: '28px 28px',
-          }}
-        />
+      <div className="hidden lg:flex lg:col-span-5 xl:col-span-6 relative flex-col justify-between p-10 xl:p-14 bg-slate-950 text-white overflow-hidden border-r border-slate-800">
+        {/* Subtle Decorative Ambient Glow */}
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
 
         {/* Company Header */}
-        <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
-              <Package className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-bold tracking-tight text-white">
-                  InventoryOS
-                </span>
-                <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                  Enterprise SaaS
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">Multi-Tenant Retail & Warehouse Platform</p>
-            </div>
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-blue-600 flex items-center justify-center text-white">
+            <Package className="h-5 w-5" />
           </div>
+          <span className="text-lg font-bold tracking-tight text-white">
+            InventoryOS
+          </span>
         </div>
 
-        {/* Hero & Company Value Highlights */}
-        <div className="relative z-10 py-10 my-auto max-w-lg space-y-8">
+        {/* Clean Hero */}
+        <div className="relative z-10 my-auto max-w-md space-y-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-300 text-xs font-medium backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-              <span>Version 2.4 Production • High Reliability</span>
-            </div>
-            <h1 className="text-3xl xl:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Unified Inventory, Multi-Branch & POS Operations.
+            <h1 className="text-3xl xl:text-4xl font-bold tracking-tight text-white leading-tight">
+              Inventory, POS &amp; Branch Operations.
             </h1>
-            <p className="text-sm xl:text-base text-slate-300/90 leading-relaxed font-normal">
-              Empower your business with real-time stock synchronisation, rapid barcode checkout, daily itemized sales registers, and zero-trust financial governance.
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Manage real-time stock, barcode checkout, and daily sales registers in one place.
             </p>
           </div>
 
-          {/* Feature Highlights Grid */}
-          <div className="space-y-4 pt-2">
-            <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-              <div className="h-8 w-8 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
-                <Package className="h-4 w-4" />
-              </div>
-              <div>
-                <h3 className="text-xs font-semibold text-white">Real-Time Inventory & Batch Upload</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Automated stock valuation, duplicate-free Excel ingestion, and low-stock alerts.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-              <div className="h-8 w-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
-                <BarChart3 className="h-4 w-4" />
-              </div>
-              <div>
-                <h3 className="text-xs font-semibold text-white">POS Terminal & Sales Registers</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Daily itemized breakdown, quantity counts, monthly calendar register & split tenders.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-              <div className="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                <Building2 className="h-4 w-4" />
-              </div>
-              <div>
-                <h3 className="text-xs font-semibold text-white">Multi-Branch & Zero-Trust Security</h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">Strict tenant isolation, branch-level RBAC, and server-authoritative calculations.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Trust Badge / SLA */}
-          <div className="flex items-center gap-3 pt-2 text-xs text-slate-400 border-t border-slate-800/80">
-            <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>99.98% System Uptime</span>
-            </div>
-            <span>•</span>
-            <div className="flex items-center gap-1.5 text-slate-400">
-              <ShieldCheck className="h-4 w-4 text-blue-400" />
-              <span>256-bit TLS Encrypted</span>
-            </div>
-          </div>
+          <ul className="space-y-3 text-sm text-slate-300 pt-2">
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-blue-400 shrink-0" />
+              <span>Real-time stock &amp; warehouse tracking</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-blue-400 shrink-0" />
+              <span>Fast POS terminal &amp; receipt printing</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-blue-400 shrink-0" />
+              <span>Multi-branch isolation &amp; role access</span>
+            </li>
+          </ul>
         </div>
 
-        {/* Company Footer Info */}
-        <div className="relative z-10 pt-6 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/60">
-          <p>© {new Date().getFullYear()} InventoryOS Technologies. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <span className="hover:text-slate-200 cursor-pointer transition-colors">Privacy</span>
-            <span>•</span>
-            <span className="hover:text-slate-200 cursor-pointer transition-colors">Terms</span>
-            <span>•</span>
-            <span className="hover:text-slate-200 cursor-pointer transition-colors">Status</span>
-          </div>
+        {/* Simple Footer */}
+        <div className="relative z-10 text-xs text-slate-500">
+          © {new Date().getFullYear()} InventoryOS
         </div>
       </div>
 
