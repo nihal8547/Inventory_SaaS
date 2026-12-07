@@ -56,8 +56,8 @@ export default function PosTodayLiveSummaryPage() {
       try {
         const res = await api.get('/branches');
         const raw = res.data as any;
-        const list = raw?.data ?? (Array.isArray(raw) ? raw : []);
-        setBranches(list);
+        const list = raw?.data?.data ?? raw?.data ?? (Array.isArray(raw) ? raw : []);
+        setBranches(Array.isArray(list) ? list : []);
       } catch (err) {
         console.error('Failed to load branches', err);
       }
@@ -107,32 +107,32 @@ export default function PosTodayLiveSummaryPage() {
 
   // Filter sold items
   const filteredItems = useMemo(() => {
-    if (!data?.itemsSold) return [];
-    if (!searchItem.trim()) return data.itemsSold;
+    const items = Array.isArray(data?.itemsSold) ? data.itemsSold : [];
+    if (!searchItem.trim()) return items;
     const q = searchItem.toLowerCase();
-    return data.itemsSold.filter(
+    return items.filter(
       (i: any) =>
-        i.name.toLowerCase().includes(q) ||
-        i.sku.toLowerCase().includes(q) ||
+        (i.productName || i.name || '').toLowerCase().includes(q) ||
+        (i.sku || '').toLowerCase().includes(q) ||
         (i.category && i.category.toLowerCase().includes(q))
     );
   }, [data?.itemsSold, searchItem]);
 
   // Export CSV
   const handleExportCSV = () => {
-    if (!data?.itemsSold || data.itemsSold.length === 0) {
+    if (!Array.isArray(data?.itemsSold) || data.itemsSold.length === 0) {
       toast.info('No sold items to export');
       return;
     }
     const headers = ['SKU', 'Product Name', 'Category', 'Quantity Sold', 'Unit Price (QAR)', 'Total Revenue (QAR)', 'Sales Share %'];
     const rows = data.itemsSold.map((i: any) => [
-      `"${i.sku}"`,
-      `"${i.name.replace(/"/g, '""')}"`,
+      `"${i.sku || ''}"`,
+      `"${(i.productName || i.name || '').replace(/"/g, '""')}"`,
       `"${i.category || 'General'}"`,
       i.quantitySold,
       Number(i.unitPrice).toFixed(2),
       Number(i.totalRevenue).toFixed(2),
-      `${Number(i.salesSharePercentage).toFixed(1)}%`,
+      `${Number(i.contributionPercent ?? i.salesSharePercentage ?? 0).toFixed(1)}%`,
     ]);
     const csvContent = [headers.join(','), ...rows.map((r: any) => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -161,18 +161,23 @@ export default function PosTodayLiveSummaryPage() {
     const doc = iframe.contentWindow?.document;
     if (!doc) return;
 
-    const itemsSummaryRows = (data.itemsSold || [])
+    const itemsSummaryRows = (Array.isArray(data.itemsSold) ? data.itemsSold : [])
       .slice(0, 20)
       .map(
         (it: any) => `
         <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px;">
-          <span style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${it.name} (x${it.quantitySold})</span>
+          <span style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${it.productName || it.name || ''} (x${it.quantitySold})</span>
           <span style="font-family:monospace; font-weight:bold;">${Number(it.totalRevenue).toFixed(2)}</span>
         </div>`
       )
       .join('');
 
-    const paymentsRows = (data.paymentMethods || [])
+    const paymentsList = Array.isArray(data.payments)
+      ? data.payments
+      : Array.isArray(data.paymentMethods)
+      ? data.paymentMethods
+      : [];
+    const paymentsRows = paymentsList
       .map(
         (pm: any) => `
         <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:2px;">
@@ -206,8 +211,8 @@ export default function PosTodayLiveSummaryPage() {
           <div class="divider"></div>
           <div class="row"><span>Gross Sales:</span><span class="bold">${Number(data.summary?.grossRevenue || 0).toFixed(2)} QAR</span></div>
           <div class="row"><span>Total Invoices:</span><span class="bold">${data.summary?.invoicesCount || 0}</span></div>
-          <div class="row"><span>Total Items Sold:</span><span class="bold">${data.summary?.itemsSoldCount || 0} Units</span></div>
-          <div class="row"><span>Average Basket:</span><span class="bold">${Number(data.summary?.avgTicketSize || 0).toFixed(2)} QAR</span></div>
+          <div class="row"><span>Total Items Sold:</span><span class="bold">${data.summary?.totalItemsSold ?? data.summary?.itemsSoldCount ?? 0} Units</span></div>
+          <div class="row"><span>Average Basket:</span><span class="bold">${Number(data.summary?.avgOrderValue ?? data.summary?.avgTicketSize ?? 0).toFixed(2)} QAR</span></div>
           <div class="divider"></div>
           <div style="font-weight:bold; font-size:10px; margin-bottom:4px;">COLLECTIONS BREAKDOWN:</div>
           ${paymentsRows}
@@ -389,7 +394,7 @@ export default function PosTodayLiveSummaryPage() {
               </div>
             </div>
             <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2 font-mono">
-              {data?.summary?.itemsSoldCount || 0}{' '}
+              {data?.summary?.totalItemsSold ?? data?.summary?.itemsSoldCount ?? 0}{' '}
               <span className="text-xs font-normal text-slate-400">Units</span>
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Cumulative product count</p>
@@ -407,7 +412,7 @@ export default function PosTodayLiveSummaryPage() {
               </div>
             </div>
             <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2 font-mono">
-              {formatCurrency(data?.summary?.avgTicketSize || 0)}
+              {formatCurrency(data?.summary?.avgOrderValue ?? data?.summary?.avgTicketSize ?? 0)}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Average sale per invoice</p>
           </CardContent>
@@ -448,7 +453,9 @@ export default function PosTodayLiveSummaryPage() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(data?.paymentMethods || []).map((pm: any) => (
+            {(Array.isArray(data?.payments) ? data.payments : Array.isArray(data?.paymentMethods) ? data.paymentMethods : []).map((pm: any) => {
+              const pct = pm.percentage ?? (data?.summary?.grossRevenue > 0 ? Math.round((Number(pm.amount || 0) / Number(data.summary.grossRevenue)) * 1000) / 10 : 0);
+              return (
               <div
                 key={pm.method}
                 className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between"
@@ -459,7 +466,7 @@ export default function PosTodayLiveSummaryPage() {
                       {pm.method}
                     </span>
                     <Badge variant="outline" className="text-[9px] px-1 py-0">
-                      {pm.percentage}%
+                      {pct}%
                     </Badge>
                   </div>
                   <p className="text-[10px] text-slate-400 mt-0.5">{pm.count} transactions</p>
@@ -468,7 +475,8 @@ export default function PosTodayLiveSummaryPage() {
                   {formatCurrency(pm.amount)}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </CardContent>
       </Card>
@@ -556,7 +564,7 @@ export default function PosTodayLiveSummaryPage() {
                     >
                       <td className="py-3 px-4 font-mono text-slate-400">{idx + 1}</td>
                       <td className="py-3 px-4">
-                        <p className="font-bold text-slate-900 dark:text-white">{item.name}</p>
+                        <p className="font-bold text-slate-900 dark:text-white">{item.productName || item.name}</p>
                         <p className="text-[11px] font-mono text-slate-400">{item.sku}</p>
                       </td>
                       <td className="py-3 px-4">
@@ -578,12 +586,12 @@ export default function PosTodayLiveSummaryPage() {
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                            {Number(item.salesSharePercentage || 0).toFixed(1)}%
+                            {Number(item.contributionPercent ?? item.salesSharePercentage ?? 0).toFixed(1)}%
                           </span>
                           <div className="w-12 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                             <div
                               className="h-full bg-blue-600 rounded-full"
-                              style={{ width: `${Math.min(100, item.salesSharePercentage || 0)}%` }}
+                              style={{ width: `${Math.min(100, item.contributionPercent ?? item.salesSharePercentage ?? 0)}%` }}
                             />
                           </div>
                         </div>
@@ -603,7 +611,7 @@ export default function PosTodayLiveSummaryPage() {
               Today&apos;s Hourly Sales Progression
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-              {(data?.hourlyBreakdown || []).map((h: any) => (
+              {(Array.isArray(data?.hourlyBreakdown) ? data.hourlyBreakdown : []).map((h: any) => (
                 <div
                   key={h.hour}
                   className={`p-3.5 rounded-xl border text-center transition-all ${
@@ -619,7 +627,7 @@ export default function PosTodayLiveSummaryPage() {
                     {formatCurrency(h.revenue)}
                   </span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">
-                    {h.invoices} {h.invoices === 1 ? 'sale' : 'sales'}
+                    {(h.orders ?? h.invoices ?? 0)} {(h.orders ?? h.invoices ?? 0) === 1 ? 'sale' : 'sales'}
                   </span>
                 </div>
               ))}
@@ -643,7 +651,7 @@ export default function PosTodayLiveSummaryPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-sans">
-                {(!data?.transactions || data.transactions.length === 0) ? (
+                {(!Array.isArray(data?.transactions) || data.transactions.length === 0) ? (
                   <tr>
                     <td colSpan={7} className="text-center py-12 text-slate-400">
                       No invoices recorded yet today.
@@ -660,10 +668,10 @@ export default function PosTodayLiveSummaryPage() {
                       </td>
                       <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">{tx.time}</td>
                       <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
-                        {tx.cashierName || 'Cashier'}
+                        {tx.cashier || tx.cashierName || 'Cashier'}
                       </td>
                       <td className="py-3 px-4 text-slate-500">{tx.branchName || 'Main Store'}</td>
-                      <td className="py-3 px-4 text-slate-500">{tx.customerName || 'Walk-in'}</td>
+                      <td className="py-3 px-4 text-slate-500">{tx.customer || tx.customerName || 'Walk-in'}</td>
                       <td className="py-3 px-4">
                         <Badge variant="outline" className="text-[10px] font-mono">
                           {tx.paymentMethod}
